@@ -43,29 +43,114 @@
 | BR9 | Ціна плану > 0, тривалість > 0 днів. |
 | BR10 | `check_out` > `check_in` (або `check_out` порожній, поки клієнт у клубі). |
 | BR11 | max_participants заняття ≤ capacity залу. |
-| BR12 | Кількість записів зі статусом booked`/`attended на заняття ≤ max_participants. |
+| BR12 | Кількість записів зі статусом booked/attended на заняття ≤ max_participants. |
 | BR13 | Записатися на заняття можна лише з активним абонементом на дату заняття; один клієнт — один запис на одне заняття. |
 | BR14 | Скасувати запис можна не пізніше ніж за 2 години до початку. |
 | BR15 | Тренер і зал не можуть мати два заняття, що перетинаються в часі. |
 | BR16 | Тренер проводить заняття лише в залах свого клубу. |
 
 ## 3. ER-діаграма
-Позначення: PK — первинний ключ, FK — зовнішній ключ, UK — унікальне значення.
+Нотація Crow's Foot: `||` — рівно один, `o{` — нуль або багато, `|{` — один або багато.
 
+```mermaid
+erDiagram
+    CLUB ||--o{ ROOM : "має"
+    CLUB ||--o{ TRAINER : "працевлаштовує"
+    CLUB ||--o{ MEMBER : "є домашнім для"
+    CLUB ||--o{ VISIT : "приймає"
+    MEMBER ||--o{ MEMBERSHIP : "купує"
+    MEMBERSHIP_PLAN ||--o{ MEMBERSHIP : "визначає умови"
+    MEMBERSHIP ||--|{ PAYMENT : "оплачується"
+    MEMBER ||--o{ VISIT : "здійснює"
+    CLASS_TYPE ||--o{ CLASS_SESSION : "є типом для"
+    TRAINER ||--o{ CLASS_SESSION : "проводить"
+    ROOM ||--o{ CLASS_SESSION : "є місцем для"
+    MEMBER ||--o{ BOOKING : "робить"
+    CLASS_SESSION ||--o{ BOOKING : "містить"
+
+    CLUB { int club_id PK
+        string name
+        string city
+        string address
+        string phone
+        time open_time
+        time close_time }
+    ROOM { int room_id PK
+        int club_id FK
+        string name
+        string room_type
+        int capacity }
+    MEMBER { int member_id PK
+        int home_club_id FK
+        string first_name
+        string last_name
+        date birth_date
+        string phone UK
+        string email UK
+        date registered_at }
+    MEMBERSHIP_PLAN { int plan_id PK
+        string name UK
+        int duration_days
+        decimal price
+        int visit_limit
+        boolean all_clubs_access }
+    MEMBERSHIP { int membership_id PK
+        int member_id FK
+        int plan_id FK
+        date start_date
+        date end_date
+        string status }
+    PAYMENT { int payment_id PK
+        int membership_id FK
+        decimal amount
+        datetime paid_at
+        string method }
+    VISIT { int visit_id PK
+        int member_id FK
+        int club_id FK
+        datetime check_in
+        datetime check_out }
+    TRAINER { int trainer_id PK
+        int club_id FK
+        string first_name
+        string last_name
+        string phone UK
+        string email UK
+        string specialization
+        date hired_at }
+    CLASS_TYPE { int class_type_id PK
+        string name UK
+        string description
+        int duration_min
+        string level }
+    CLASS_SESSION { int session_id PK
+        int class_type_id FK
+        int trainer_id FK
+        int room_id FK
+        datetime starts_at
+        int max_participants }
+    BOOKING { int booking_id PK
+        int member_id FK
+        int session_id FK
+        datetime booked_at
+        string status }
+```
+
+
+## 4. Сутності та атрибути
+Позначення: PK — первинний ключ, FK — зовнішній ключ, UK — унікальне значення.
 - **CLUB** (клуб): club_id (PK), name, city, address, phone, open_time, close_time
 - **MEMBER** (клієнт): member_id (PK), home_club_id (FK → CLUB), first_name, last_name, birth_date, phone (UK), email (UK), registered_at
 - **MEMBERSHIP_PLAN** (тарифний план): plan_id (PK), name (UK), duration_days, price, visit_limit (NULL = безліміт), all_clubs_access
 - **MEMBERSHIP** (куплений абонемент): membership_id (PK), member_id (FK → MEMBER), plan_id (FK → MEMBERSHIP_PLAN), start_date, end_date, status
 - **PAYMENT** (оплата): payment_id (PK), membership_id (FK → MEMBERSHIP), amount, paid_at, method
 - **VISIT** (відвідування клубу): visit_id (PK), member_id (FK → MEMBER), club_id (FK → CLUB), check_in, check_out
-- ROOM (зал): room_id (PK), club_id (FK → CLUB), name, room_type, capacity
-- TRAINER (тренер): trainer_id (PK), club_id (FK → CLUB), first_name, last_name, phone (UK), email (UK), specialization, hired_at
-- CLASS_TYPE (вид заняття): class_type_id (PK), name (UK), description, duration_min, level
-- CLASS_SESSION (заняття в розкладі): session_id (PK), class_type_id (FK → CLASS_TYPE), trainer_id (FK → TRAINER), room_id (FK → ROOM), starts_at, max_participants
-- BOOKING (запис на заняття): booking_id (PK), member_id (FK → MEMBER), session_id (FK → CLASS_SESSION), booked_at, status
+- **ROOM** (зал): room_id (PK), club_id (FK → CLUB), name, room_type, capacity
+- **TRAINER** (тренер): trainer_id (PK), club_id (FK → CLUB), first_name, last_name, phone (UK), email (UK), specialization, hired_at
+- **CLASS_TYPE** (вид заняття): class_type_id (PK), name (UK), description, duration_min, level
+- **CLASS_SESSION** (заняття в розкладі): session_id (PK), class_type_id (FK → CLASS_TYPE), trainer_id (FK → TRAINER), room_id (FK → ROOM), starts_at, max_participants
+- **BOOKING** (запис на заняття): booking_id (PK), member_id (FK → MEMBER), session_id (FK → CLASS_SESSION), booked_at, status
 
-## 4. Сутності та атрибути
 ## 5. Зв'язки
 ## 6. Припущення та обмеження
 ## 7. Перевірка моделі сценаріями
-## 8. Зв'язок із наступними лабораторними
