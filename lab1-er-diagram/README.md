@@ -58,6 +58,11 @@
 - **MEMBERSHIP** (куплений абонемент): membership_id (PK), member_id (FK → MEMBER), plan_id (FK → MEMBERSHIP_PLAN), start_date, end_date, status
 - **PAYMENT** (оплата): payment_id (PK), membership_id (FK → MEMBERSHIP), amount, paid_at, method
 - **VISIT** (відвідування клубу): visit_id (PK), member_id (FK → MEMBER), club_id (FK → CLUB), check_in, check_out
+- ROOM (зал): room_id (PK), club_id (FK → CLUB), name, room_type, capacity
+- TRAINER (тренер): trainer_id (PK), club_id (FK → CLUB), first_name, last_name, phone (UK), email (UK), specialization, hired_at
+- CLASS_TYPE (вид заняття): class_type_id (PK), name (UK), description, duration_min, level
+- CLASS_SESSION (заняття в розкладі): session_id (PK), class_type_id (FK → CLASS_TYPE), trainer_id (FK → TRAINER), room_id (FK → ROOM), starts_at, max_participants
+- BOOKING (запис на заняття): booking_id (PK), member_id (FK → MEMBER), session_id (FK → CLASS_SESSION), booked_at, status
 
 ## 4. Сутності та атрибути
 ## 5. Зв'язки
