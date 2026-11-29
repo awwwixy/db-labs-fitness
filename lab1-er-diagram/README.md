@@ -50,6 +50,15 @@
 | BR16 | Тренер проводить заняття лише в залах свого клубу. |
 
 ## 3. ER-діаграма
+Позначення: PK — первинний ключ, FK — зовнішній ключ, UK — унікальне значення.
+
+- **CLUB** (клуб): club_id (PK), name, city, address, phone, open_time, close_time
+- **MEMBER** (клієнт): member_id (PK), home_club_id (FK → CLUB), first_name, last_name, birth_date, phone (UK), email (UK), registered_at
+- **MEMBERSHIP_PLAN** (тарифний план): plan_id (PK), name (UK), duration_days, price, visit_limit (NULL = безліміт), all_clubs_access
+- **MEMBERSHIP** (куплений абонемент): membership_id (PK), member_id (FK → MEMBER), plan_id (FK → MEMBERSHIP_PLAN), start_date, end_date, status
+- **PAYMENT** (оплата): payment_id (PK), membership_id (FK → MEMBERSHIP), amount, paid_at, method
+- **VISIT** (відвідування клубу): visit_id (PK), member_id (FK → MEMBER), club_id (FK → CLUB), check_in, check_out
+
 ## 4. Сутності та атрибути
 ## 5. Зв'язки
 ## 6. Припущення та обмеження
