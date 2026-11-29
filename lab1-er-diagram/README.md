@@ -135,6 +135,8 @@ erDiagram
         datetime booked_at
         string status }
 ```
+Картинка діаграми: ![ER-діаграма](diagrams/er-diagram.png)
+Редагована версія: [diagrams/er-diagram.drawio](diagrams/er-diagram.drawio)
 
 
 ## 4. Сутності та атрибути
